@@ -18,7 +18,7 @@ import json
 import os
 import sys
 
-from sssb_core.task import TaskSpec
+from pearl_core.task import TaskSpec
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HLE_ROOT = os.path.dirname(HERE)
