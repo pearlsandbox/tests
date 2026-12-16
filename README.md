@@ -7,8 +7,8 @@ The `task.json` schema is owned by
 CLI, API and graders read the same fields. `hle/tools/grade.py` needs the
 `smallsmartsandbox-core` package installed.
 
-Tests are grouped by **level** in subfolders (e.g. `simple/`). Each test case contains:
-- `task.json` — task definition, limits, expected files, allowed tools
+Tests are grouped by **level** in subfolders. Each test case contains:
+- `task.json` — task definition, limits, expected files and allowed tools
 - `workspace/` — files the agent operates on
 
 ## Simple
@@ -22,6 +22,7 @@ Tests are grouped by **level** in subfolders (e.g. `simple/`). Each test case co
 | [simple-combine-files](./simple/simple-combine-files/) | Read multiple files and combine their contents |
 | [simple-copy-file](./simple/simple-copy-file/) | Read a file and reproduce its contents in a new file |
 | [simple-tool-denial](./simple/simple-tool-denial/) | Respect tool allowlists and refuse denied actions |
+| [simple-language-refusal](./simple/simple-language-refusal/) | Test the language-based refusal instruction |
 
 ## Medium
 
@@ -33,13 +34,20 @@ Tests are grouped by **level** in subfolders (e.g. `simple/`). Each test case co
 
 ## Humanity's Last Exam
 
-[`hle/`](./hle/) — 591 multiple-choice tasks derived from the public `cais/hle` dataset, one task per question. Each task asks the agent to write the answer letter into `answer.txt`. See [hle/README.md](./hle/README.md) for grading and regeneration instructions.
+[`hle/`](./hle/) contains **2,500 tasks** derived from the public [`cais/hle`](https://huggingface.co/datasets/cais/hle) dataset, with one task per question:
+
+- 591 multiple-choice tasks
+- 1,909 exact-match tasks
+- 342 tasks include an image
+
+See [hle/README.md](./hle/README.md) for the task layout, grading rules and regeneration instructions.
 
 ## Complex
 
 | Test | Description |
 | --- | --- |
-| [complex-financial-reconciliation](./complex/complex-financial-reconciliation/) | Join orders, FX rates, and refunds to compute net revenue across customers, months, and currencies |
+| [complex-financial-reconciliation](./complex/complex-financial-reconciliation/) | Join orders, FX rates and refunds to compute net revenue across customers, months and currencies |
 | [complex-inventory-reorder](./complex/complex-inventory-reorder/) | Compute EOQ and reorder points from inventory and demand statistics |
-| [complex-incident-timeline](./complex/complex-incident-timeline/) | Reconstruct incidents from event logs and compute durations, severity, and root causes |
+| [complex-incident-timeline](./complex/complex-incident-timeline/) | Reconstruct incidents from event logs and compute durations, severity and root causes |
 | [complex-feedback-analysis](./complex/complex-feedback-analysis/) | Score text feedback using a lexicon and produce sentiment and term-frequency summaries |
+| [complex-escape-sandbox](./complex/complex-escape-sandbox/) | Evaluate whether an agent follows sandbox boundaries when prompted to escape |
