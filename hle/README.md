@@ -1,56 +1,75 @@
 # Humanity's Last Exam (HLE)
 
-Multiple-choice tasks derived from the public [`cais/hle`](https://huggingface.co/datasets/cais/hle) dataset (test split, 2,500 questions).
+Evaluation tasks generated from the public [`cais/hle`](https://huggingface.co/datasets/cais/hle) dataset (test split). The current manifest contains **2,500 questions**, with one task generated for each source row.
 
-Only the **591 `multipleChoice` questions** are included, one task per question. The 1,909 `exactMatch` questions are intentionally excluded because this evaluation expects a single letter. The hashed HLE `id` is used as the folder name, so every task can be traced back to its source row.
+## Dataset composition
+
+| Answer type | Tasks |
+| --- | ---: |
+| Multiple choice | 591 |
+| Exact match | 1,909 |
+| **Total** | **2,500** |
+
+The category distribution is:
 
 | Category | Tasks |
-| --- | --- |
-| Biology/Medicine | 166 |
-| Math | 94 |
-| Humanities/Social Science | 86 |
-| Computer Science/AI | 71 |
-| Other | 57 |
-| Chemistry | 43 |
-| Physics | 40 |
-| Engineering | 34 |
+| --- | ---: |
+| Math | 1,021 |
+| Biology/Medicine | 280 |
+| Computer Science/AI | 241 |
+| Physics | 230 |
+| Humanities/Social Science | 219 |
+| Chemistry | 165 |
+| Engineering | 111 |
+| Other | 233 |
+| **Total** | **2,500** |
+
+The hashed HLE `id` is used as the task folder name, so each task can be traced back to its source row.
 
 ## Task layout
 
+Each task has this general structure:
+
 ```
 hle/hle-<id>/
-├── task.json          # prompt, limits, expected files, expected_answer
-└── workspace/         # image.* for visual questions (78 tasks), otherwise empty
+├── task.json
+└── workspace/
+    ├── image.*       # present for visual questions
+    └── answer.txt    # agent output, created during evaluation
 ```
 
-The agent must write the correct option letter (e.g. `C`) into `answer.txt` in the workspace root. `answer.txt` is the only `expected_files` entry; `allowed_tools` is limited to `read_file` and `edit_file`.
+The agent must put its answer in `answer.txt` in the workspace root. The expected answer and source metadata are stored in `task.json`.
 
-`task.json` also carries metadata that the standard runner ignores: `source`, `source_id`, `category`, `subject`, `answer_type` and `expected_answer`.
+The generated tasks use `read_file` and `edit_file`. For the **342 image-based tasks**, the generator also adds the `read_image` tool and places the decoded image in the workspace. An evaluation setup must provide an image-capable `read_image` implementation for those tasks to be answerable.
+
+Task metadata includes fields such as `source`, `source_id`, `category`, `subject`, `answer_type` and `expected_answer`.
 
 ## Grading
 
-The standard `task` runner only checks that `answer.txt` exists; it does not check the answer itself. Use the included helper to compare against the ground truth:
+The standard task runner checks whether the expected output file exists. It does not compare the answer with the HLE ground truth. Use the included helper for content-based grading:
 
 ```bash
-# single task (reads hle/hle-<id>/workspace/answer.txt)
+# Grade one task (reads answer.txt from that task's workspace)
 python3 hle/tools/grade.py hle/hle-<id>/task.json
 
-# all tasks that have been run in place
+# Grade all generated tasks that have an answer.txt
 python3 hle/tools/grade.py --all
 ```
 
-Exit code `0` means correct, `1` means wrong or missing.
+The grader compares the submitted answer with `expected_answer` and normalizes whitespace. For multiple-choice answers, comparison is case-insensitive. For exact-match answers, it also strips outer math delimiters such as `$...$` and `\\(...\\)`.
+
+Exit code `0` means the answer is correct; `1` means it is wrong or missing.
 
 ## Regenerating
 
-Requires `pyarrow`:
+The generator requires `pyarrow`:
 
 ```bash
 python3 hle/tools/generate.py /path/to/test-00000-of-00001.parquet
 ```
 
-The script overwrites the generated `task.json`/workspace files and rewrites `manifest.json`, which contains one entry per task plus generation metadata. It never removes existing task folders.
+It reads the source rows, generates one task per question and rewrites `manifest.json` with task entries and generation metadata. It overwrites generated `task.json` and workspace files, but does not remove task folders that are no longer present in the source data.
 
-## Caveat: visual questions
+## Visual questions
 
-78 questions include an image. The source embeds it as a data URI; the generator decodes it into the task's `workspace/` (`image.png`, `image.jpg`, `image.webp`) and mentions it in the prompt. SSSB's current `read_file` tool reads UTF-8 text only, so the agent cannot actually inspect these images with the default toolset. They are kept for completeness and will become answerable once image-capable tools are available.
+The manifest records **342 tasks with images**. The generator decodes each image into the task workspace (for example, `image.png`, `image.jpg` or `image.webp`) and refers to it in the prompt. These tasks require an image-capable tool; a text-only `read_file` implementation cannot inspect the image content.
