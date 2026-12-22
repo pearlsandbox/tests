@@ -1,6 +1,6 @@
 # tests
 
-Standardized evaluation tests for the SSSB sandbox.
+Standardized evaluation tests for evalSbx.
 
 The `task.json` schema is owned by
 [`pearl_core.task.TaskSpec`](https://github.com/pearlsandbox/core) so the
